@@ -18,10 +18,11 @@
 ### Secondary Branches (Supporting / Ecosystem)
 - **{{SECONDARY_BRANCH_1}}:** {{ROLE_AND_MECHANISM_3}}
 
-## 3. OS & Kernel Mechanics
-- **Control & Data Path down to the OS:**
-  `{{USER_SPACE_COMPONENT}} -> {{RUNTIME_OR_INTERFACE}} -> {{KERNEL_SUBSYSTEM_OR_SYSCALL}}`
-- **Concrete Interfaces & Numbers:** {{REAL_INTERFACES_AND_NUMBERS}}
+## 3. Grounding Layer (Execution / Operational Substrate)
+- **Substrate Type:** `{{SUBSTRATE_TYPE}}` *(OS/Kernel | Operational/Feedback Loop | Protocol/Network | Mathematical/Invariant)*
+- **Concrete Chain:**
+  `{{TOP_LEVEL_ACTION}} -> {{INTERFACE_OR_POLICY}} -> {{UNDERLYING_MECHANISM_OR_KERNEL}}`
+- **Concrete Interfaces, Signals & Numbers:** {{REAL_INTERFACES_AND_NUMBERS}}
 
 ## 4. Primary Sources
 - [{{SOURCE_TITLE_1}}]({{SOURCE_URL_1}}) — {{SOURCE_TYPE_1}}

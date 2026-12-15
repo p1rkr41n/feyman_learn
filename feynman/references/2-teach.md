@@ -29,12 +29,25 @@ Explicitly label which kind of story each design choice is:
 - **Zero Undefined Terms:** Define every technical term in the exact sentence it first appears, through the problem it solves. Scan for escaped jargon before sending.
 - **Analogy Before Mechanism:** Give an everyday analogy **first**, where every part maps 1-to-1 to a real system component and contains no hidden abstractions.
 
-## 4. Mandatory OS Mechanics Section
+## 4. Mandatory Grounding Layer Section (Domain-Adaptive)
 
-For every **Primary** branch, always include a dedicated **"OS Mechanics"** subsection tracing control and data down to the operating system:
-- Show the concrete chain: `User-space component -> Runtime / Interface -> Kernel subsystem / Syscall / Network / Filesystem`.
-- Cite real primitives (e.g., `epoll`, `cgroups`, `namespaces`, `iptables`/`eBPF`, `fsync`, `mmap`, `ioctl`) and concrete numbers where applicable.
+Read the topic's **Primary Constraint Axis** from `00-problem-context.md` and **Grounding Layer** from `00-reference-bundle.md`. For every **Primary** branch, always include a dedicated **"Grounding Layer"** subsection tracing the concept down to its real substrate—never force OS internals onto non-OS topics:
+- **Systems / Runtime / Infra topics:** trace `User-space component -> Runtime / Interface -> Kernel subsystem / Syscall / Network / Filesystem` (e.g., `epoll`, `cgroups`, `namespaces`, `fsync`).
+- **Algorithms / Physical-Storage topics:** trace `Logical query/operation -> Memory/disk layout & cache behavior -> Hardware/I/O cost` with concrete numbers (bytes, cache lines, amplification).
+- **Operational / Methodology / Org topics:** trace `Policy / Principle -> Concrete Operational Signal -> Real System Boundary / Feedback Loop` (e.g., `SLO -> Error Budget -> Burn-rate Alert -> Deployment Freeze`).
+- **Multi-Service / Unconventional Ecosystems:** trace `Control-plane API -> Message/State bus -> Data-plane or Hypervisor boundary`, and explicitly call out where **Conway's Law or legacy lock-in** caused reality to diverge from a clean first-principles ideal.
 
-## 5. Escalation
+## 5. Persist Teaching Summary in `tree-progress.md`
+
+After teaching a branch (and before moving to teach-back or ending the turn), update `./feynman/topics/<slug>/tree-progress.md` in place so `/feynman resume` recovers complete context:
+- Set the branch status to `[IN_PROGRESS]`, update `Active Branch`, and mark `Grounding Layer Covered: Yes` (for Primary branches).
+- Under **§4 Branch Teaching Notes, Socratic Probes & Verification Log**, write or update the branch subsection with:
+  - **Constraint -> Trade-off -> Why It Survived** (compact 2–4 line synthesis),
+  - **Design Classification** (`Forced` / `Frozen Accident` / `Serendipitous` / `Convergent` with rationale),
+  - **1-to-1 Analogy & Break Boundary** (the analogy taught; break boundary recorded once stress-tested),
+  - **Grounding Layer Trace** (exact concrete chain covered), and
+  - **Socratic Probes** (any opening check questions or pending prompts).
+
+## 6. Escalation
 
 Offer to adjust depth (quick 5-minute gist vs. dense one-sitting briefing vs. step-by-step branch deep-dive) if the learner's goal changes, without repeating already-covered material.

@@ -1,83 +1,145 @@
-# Hướng Dẫn Sử Dụng Skill `/feynman`
+# Hướng Dẫn Chi Tiết Sử Dụng Skill `/feynman`
 
-Skill **`feynman`** giúp bạn học sâu bất kỳ chủ đề kỹ thuật hoặc khái niệm nào từ **1 từ khóa duy nhất** cho đến khi **hiểu tận gốc, nắm rõ cây kiến thức (cành chính/phụ + tương tác hệ điều hành) và tự giảng lại được không lỗ hổng**.
+Skill **`feynman`** biến AI thành một người đồng hành học tập nhiều phiên theo phương pháp **First Principles + Feynman Technique**: giúp bạn đi từ **1 từ khóa duy nhất** đến khi **hiểu tận gốc bản chất, nắm rõ cây kiến thức (cành chính/phụ + tầng nền thực thi), lưu đầy đủ bài giảng & câu hỏi Socratic vào sổ tay, và tự giảng lại được không lỗ hổng**.
 
 ---
 
-## 1. Cài đặt & Kích hoạt
+## 1. Điểm Khác Biệt Cốt Lõi (Vì Sao Không Hỏi Đáp Thông Thường?)
 
-Skill nằm tại thư mục:
+Khi bạn hỏi AI *"Giải thích nhanh về X"*, AI thường đổ ra một bài tóm tắt trôi chảy nhưng tạo **ảo giác đã hiểu** (*illusion of competence*). `/feynman` chỉ kích hoạt khi bạn chủ đích học sâu có kiểm chứng và khắc phục ảo giác hiểu bằng 6 cơ chế bắt buộc:
+
+1. **Chống lộ đáp án (Spoiler Guard):** Tách riêng **Bài toán & Ràng buộc (Phần A)** khỏi **Kiến trúc chuẩn (Phần B)** để bạn tự suy luận thiết kế của riêng mình trước khi xem đáp án.
+2. **Điểm dừng cứng mặc định (Hard Stop Gates):** AI bắt buộc **DỪNG** chờ bạn phản hồi tại **Scope Lock** (chọn 1 nhánh dọc), **Prerequisites Gate** (tự đánh giá kiến thức nền) và **cấm tuyệt đối điền hộ `01-my-design.md`**. Chỉ khi bạn chủ động yêu cầu bỏ qua hoặc chọn hộ, AI mới đi tiếp và gắn nhãn rõ `[USER-SKIPPED]` hoặc `[AUTO-SELECTED]` trong sổ tay.
+3. **Khóa phạm vi (Scope Lock):** Với từ khóa quá rộng (`Linux Kernel`, `System Design`, `OpenStack`), AI chia nhỏ thành 3–5 nhánh dọc cốt lõi, lưu các nhánh còn lại vào `Deferred Tracks` trong `tree-progress.md` và dừng chờ bạn chọn **1 nhánh** để học sâu.
+4. **Kiểm tra Kiến thức nền (Prerequisites Gate):** Rà soát nền tảng trước khi suy luận; nếu thiếu, AI dạy nhanh *5-Minute Crash Primer* hoặc tạo nhánh `[PREREQ]` để lấp lỗ hổng ngay.
+5. **Tầng nền thực thi thích ứng (Adaptive Grounding Layer):** Tự điều chỉnh theo lĩnh vực bằng **Domain Profiler** — không ép kiến thức vận hành/kiến trúc (như SRE) phải gắn gượng vào OS/Kernel, nhưng vẫn đi sâu xuống tầng thật của lĩnh vực đó.
+6. **Sổ tay nguồn sự thật duy nhất & Kiểm chứng Feynman (Teach-back):** Mọi tóm tắt bài giảng (`Constraint -> Trade-off -> Why It Survived`, nhãn `Forced/Frozen Accident/Serendipitous/Convergent`, `1-to-1 Analogy`), `Socratic Probes`, kết quả kiểm tra và `Things I Don't Know` đều được lưu có cấu trúc ngay trong `tree-progress.md` để `/feynman resume` nạp đủ ngữ cảnh tức thì.
+
+---
+
+## 2. Cài Đặt & Kích Hoạt
+
+Thư mục skill nằm tại:
 ```text
 E:\Downloads\logmon\feynman\skills\feynman\
 ```
 
-Để AI Agent (Antigravity, Claude Code, Cursor, v.v.) nhận diện và chạy lệnh `/feynman`, copy thư mục `feynman` vào thư mục skills của dự án hoặc global:
+### Cách 1: Cài Toàn Cục (Global — Dùng cho mọi dự án trên Antigravity)
+```powershell
+New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.gemini\config\skills" | Out-Null
+Remove-Item -Recurse -Force "$env:USERPROFILE\.gemini\config\skills\feynman" -ErrorAction SilentlyContinue
+Copy-Item -Recurse -Force "E:\Downloads\logmon\feynman\skills\feynman" "$env:USERPROFILE\.gemini\config\skills\feynman"
+```
 
-- **Theo từng dự án (Workspace):**
-  ```powershell
-  Copy-Item -Recurse "E:\Downloads\logmon\feynman\skills\feynman" ".\.agents\skills\feynman"
-  ```
-- **Dùng toàn cục (Global - Antigravity):**
-  ```powershell
-  Copy-Item -Recurse "E:\Downloads\logmon\feynman\skills\feynman" "$env:USERPROFILE\.gemini\antigravity\skills\feynman"
-  ```
+### Cách 2: Cài Riêng Cho Một Workspace (Dự án)
+```powershell
+New-Item -ItemType Directory -Force -Path ".\.agents\skills" | Out-Null
+Remove-Item -Recurse -Force ".\.agents\skills\feynman" -ErrorAction SilentlyContinue
+Copy-Item -Recurse -Force "E:\Downloads\logmon\feynman\skills\feynman" ".\.agents\skills\feynman"
+```
 
-> **Lưu ý:** Sau khi copy vào `.agents\skills\feynman`, bạn có thể gõ `/feynman <chủ đề>` hoặc yêu cầu tự nhiên như *"Giúp mình học tận gốc Kubernetes từ nguyên lý gốc"*.
+> **Kiểm tra cài đặt:** Mở Antigravity ở bất kỳ workspace nào và gõ `/feynman ClickHouse` hoặc *"Teach me ClickHouse from first principles with teach-back checks"*.
 
 ---
 
-## 2. Các Lệnh Hỗ Trợ (Sub-commands)
+## 3. Các Lệnh & Cách Gọi
 
 | Lệnh | Công dụng | Khi nào dùng |
 | :--- | :--- | :--- |
-| `/feynman <chủ đề>` | Chạy trọn vòng đời từ nghiên cứu đến kiểm tra hiểu sâu | Bắt đầu học một chủ đề hoàn toàn mới (vd: `/feynman Kubernetes`) |
-| `/feynman resume <chủ đề>` | Đọc lại tiến độ và học tiếp đúng cành đang dở | Quay lại học tiếp sau khi tạm dừng |
-| `/feynman research <chủ đề>` | Chỉ săn nguồn gốc (Primary Sources) và tách Phần A / Phần B | Muốn chuẩn bị tài liệu trước rồi tự suy nghĩ sau |
-| `/feynman tree <chủ đề>` | Dựng hoặc cập nhật bản đồ cây (`visual-tree.html` + Mermaid) | Muốn xem tổng quan cây kiến thức và bảng đối chiếu |
-| `/feynman check <tên cành>` | Chỉ chạy bài kiểm tra giảng lại (Teach-back) cho 1 cành | Muốn tự kiểm tra lại một phần kiến thức cụ thể |
+| `/feynman <chủ đề>` | Tự kiểm tra trạng thái thực tế trong `./feynman/topics/<slug>/` để chạy đúng chặng (Research/Scope Lock -> First Principles -> Visual Tree -> Teach/Check) | Bắt đầu chủ đề mới hoặc tiếp tục đúng chặng đang dở |
+| `/feynman resume [chủ đề]` | Đọc `tree-progress.md` + trạng thái thực tế để tiếp tục đúng chặng đang dừng (Scope Lock, Prerequisite Gate, Visual Tree, hoặc Teach/Check — không bao giờ vượt rào Spoiler Guard) | Quay lại học tiếp ở phiên mới *(tự nhận diện khi chỉ có 1 topic; nếu có nhiều topic sẽ liệt kê để bạn chọn rõ, không đoán bừa)* |
+| `/feynman research <chủ đề>` | Chỉ chạy Domain Profiler, Scope Lock (nếu rộng), săn Primary Sources và tách Phần A / Phần B | Muốn chuẩn bị tài liệu trước rồi tự suy nghĩ sau |
+| `/feynman tree [chủ đề]` | Mở khóa Phần B (chỉ khi đã có `01-my-design.md` hoặc có lệnh skip tường minh), dựng `visual-tree.html` và gộp cập nhật `tree-progress.md` không làm mất `Deferred Tracks` / `[PREREQ]` | Muốn xem hoặc cập nhật bản đồ cây kiến thức & bảng đối chiếu *(tự nhận diện chủ đề nếu chỉ có 1 topic)* |
+| `/feynman check [chủ đề] <tên cành>` | Chạy thẳng bài kiểm tra Teach-back cho 1 cành cụ thể (yêu cầu đã có `01-my-design.md` hoặc skip tường minh) và lưu kết quả/probes vào `tree-progress.md` | Muốn kiểm tra hiểu sâu một cành *(nếu bỏ `<chủ đề>`, skill tự nhận diện khi chỉ có 1 topic hoặc 1 topic chứa cành đó; hỏi lại nếu mơ hồ)* |
+
+**Cách gọi tự nhiên (chủ đích học sâu có kiểm chứng):**
+- *"Teach me Raft Consensus from first principles with teach-back checks."*
+- *"Help me learn Google SRE from scratch and run teach-back verification."*
+
+*(Lưu ý: Skill được siết trigger để **không** bật nhầm quy trình nhiều phiên khi bạn chỉ hỏi nhanh 1 lượt như định nghĩa ngắn, giải thích 1 câu, hay sửa code sản phẩm không liên quan đến học tập.)*
 
 ---
 
-## 3. Quy Trình Học 5 Bước
+## 4. Quy Trình Học Chi Tiết (Từng Chặng)
 
-1. **Săn Primary Sources & Tách đôi A/B:**
-   - AI tìm >= 2–3 nguồn gốc uy tín (Whitepaper, RFC/KEP, Official Architecture Docs, Deep-dive từ maintainer; bỏ qua bài viết SEO bề mặt).
-   - Tách thành **Phần A (`00-problem-context.md`)** chỉ chứa bài toán gốc + ràng buộc, và **Phần B (`00-reference-bundle.md`)** chứa kiến trúc chuẩn.
-2. **Tự Suy Luận First Principles (Chống lộ đáp án):**
-   - AI **chỉ đọc Phần A** (tuyệt đối không mở Phần B), dẫn dắt bạn qua từng câu hỏi để tự rút ra >= 3 chân lý gốc (Axioms), bóc tách giả định và tự thiết kế kiến trúc sơ khai vào `01-my-design.md`.
-3. **Mở Phần B & Vẽ Bản Đồ Cây Chính/Phụ:**
-   - Mở khóa `00-reference-bundle.md`, tạo bảng đối chiếu giữa thiết kế bạn tự nghĩ và kiến trúc thực tế.
-   - Xuất sơ đồ cây **Cành Chính / Cành Phụ** và luồng tương tác hệ điều hành ra `visual-tree.html` (kèm sơ đồ Mermaid trong `tree-progress.md`).
-4. **Giảng Cơ Chế & Tương Tác Hệ Điều Hành (OS Mechanics):**
-   - Học từng cành (ưu tiên Cành Chính trước) qua **Ràng buộc -> Đánh đổi -> Lý do tồn tại**.
-   - Phân biệt rõ quyết định nào là **Forced** (bắt buộc bởi ràng buộc) hay **Frozen Accident** (lịch sử/lock-in).
-   - Mọi cành chính đều có mục **OS Mechanics** đi từ user-space xuống runtime/kernel (vd: `namespaces`, `cgroups`, `epoll`, `iptables`/`eBPF`, `fsync`).
-5. **Kiểm Tra Kiểu Feynman (Teach-back):**
-   - **Bạn giảng trước, AI nhận xét sau.**
-   - Mỗi lượt chỉ sửa **1–2 lỗ hổng nhỏ nhất** bằng câu hỏi gợi mở Socratic.
-   - Ép giải thích lại **không dùng từ khóa chuyên ngành** bạn vừa dùng, tìm điểm gãy của phép tương đồng (analogy), và thử áp dụng vào tình huống mới.
-   - Tự động ghi nhận lỗ hổng vào mục **Things I Don't Know** và cập nhật trạng thái `[PENDING]` -> `[IN_PROGRESS]` -> `[DONE]`.
+### Chặng 1: Domain Profiler, Scope Lock & Săn Primary Sources
+- AI phân tích từ khóa theo **4 trục phổ quát**:
+  1. **Độ rộng phạm vi:** Hẹp/cụ thể -> đi tiếp. Rộng (`Linux Kernel`, `OpenStack`, `System Design`) -> khởi tạo `tree-progress.md` (`Current Stage: Scope Lock`, lưu 3–5 nhánh dọc vào `Deferred Tracks`), trình bày Domain Profile + kiến thức nền + 3–5 nhánh dọc rồi **DỪNG CỨNG (HARD STOP)** chờ bạn chọn **1 nhánh**.
+  2. **Hệ ràng buộc chính:** Vật lý/Phần cứng/Độ phức tạp, Đồng thời/Mạng/Lỗi, Vận hành/Con người/Kinh tế, hay Bất biến Toán/Logic.
+  3. **Tầng nền thực thi (Grounding Substrate):** Nơi lý thuyết chạm vào thực tế.
+  4. **Cách kiểm chứng (Falsification Method):** Kiểu bài tập thực chiến sẽ dùng ở Chặng 5.
+- Với phạm vi đã khóa, AI tìm tối thiểu **2–3 nguồn gốc uy tín** (Whitepapers, RFCs/KEPs, Official Architecture Docs, Maintainer Deep-Dives; loại bỏ SEO slop) và tách nghiêm ngặt thành:
+  - `00-problem-context.md` (**Phần A**): Chỉ có *Domain Profile (phía bài toán), Prerequisites, bối cảnh lịch sử, bài toán gốc, thất bại thế hệ cũ, ràng buộc cứng*. **Cấm tuyệt đối** ghi tên giải pháp hay kiến trúc chuẩn.
+  - `00-reference-bundle.md` (**Phần B**): Chứa *triết lý thiết kế, cành Chính/Phụ, Grounding Layer, link nguồn gốc*.
+
+### Chặng 2: Prerequisites Gate & Tự Suy Luận (Spoiler-Free)
+- AI **chỉ đọc Phần A** (tuyệt đối không mở Phần B).
+- **Prerequisites Gate (HARD STOP):** AI liệt kê kiến thức nền *Required / Helpful* từ Phần A, hỏi 1 câu tự đánh giá rồi **DỪNG CỨNG** chờ bạn trả lời. Nếu thiếu nền tảng, bạn chọn:
+  - **5-Minute Crash Primer** ngay tại chỗ, hoặc
+  - Ghi thành nhánh **`[PREREQ]`** ở đầu `tree-progress.md`.
+- **Suy luận First Principles (Cấm điền hộ `01-my-design.md`):** AI dẫn dắt từng chặng (1 câu hỏi trọng tâm mỗi lượt, chờ bạn suy luận):
+  1. Rút ra >= 3 chân lý bất biến (**Axioms**).
+  2. Chốt bài toán cốt lõi & tiêu chí thành công đo được.
+  3. Lật lại >= 5 giả định mặc định và kiểm chứng với Axioms.
+  4. Dựng kiến trúc tối giản của riêng bạn -> lưu vào `01-my-design.md`.
+- *(Ngoại lệ tường minh: Chỉ khi bạn yêu cầu rõ "skip" hoặc "chọn/phác thảo hộ", AI mới đi tiếp và ghi thẻ `[USER-SKIPPED]` / `[AUTO-SELECTED]` vào `Gate Overrides` trong `tree-progress.md`.)*
+
+### Chặng 3: Mở Phần B & Dựng Bản Đồ Cây Kiến Thức
+- Mở khóa `00-reference-bundle.md` và **gộp cập nhật tại chỗ (merge in place)** vào `tree-progress.md` (giữ nguyên `Deferred Tracks`, `Gate Overrides`, nhánh `[PREREQ]` và tiến độ cũ; không để sót placeholder `{{...}}`).
+- Tạo `visual-tree.src.html` và biên dịch ra `visual-tree.html` qua `render.mjs`, đồng thời cập nhật sơ đồ **Mermaid** trong `tree-progress.md` gồm 3 góc nhìn:
+  1. **Cây kiến thức phân tầng:** Gốc (Bài toán) -> Thân (Triết lý) -> **Cành Chính** vs. **Cành Phụ** -> Lá.
+  2. **Bảng đối chiếu:** Thiết kế bạn tự suy luận (`01-my-design.md`) vs. Kiến trúc thực tế (`00-reference-bundle.md`).
+  3. **Luồng Grounding Layer:** Cơ chế đi từ lớp cao xuống tầng nền thực tế.
+
+### Chặng 4: Giảng Cơ Chế & Lưu Tóm Tắt Có Cấu Trúc
+- Học từng cành (ưu tiên `[PREREQ]` nếu có, sau đó đến **Cành Chính** rồi mới tới **Cành Phụ**).
+- Mỗi cơ chế đi theo khung **Ràng buộc -> Đánh đổi -> Lý do tồn tại**, gắn nhãn rõ **Forced / Frozen Accident / Serendipitous / Convergent**, định nghĩa mọi thuật ngữ ngay câu đầu xuất hiện, dùng phép tương đồng 1-1 trước cơ chế, và luôn có mục **Grounding Layer** đúng loại lĩnh vực:
+  - *Hệ thống / Runtime:* `User-space -> Runtime -> Kernel/Syscall` (`epoll`, `cgroups`, `namespaces`, `fsync`).
+  - *Thuật toán / Lưu trữ:* `Query -> Memory/Disk layout & CPU cache -> Chi phí I/O`.
+  - *Vận hành / Phương pháp (SRE):* `Policy -> Tín hiệu vận hành -> Vòng lặp phản hồi` (`SLO -> Error Budget -> Burn-rate Alert -> Release Freeze`).
+  - *Hệ sinh thái đa dịch vụ (OpenStack):* `Control-plane API -> Message bus -> Data-plane/Hypervisor` + phân tích *Conway's Law / legacy lock-in*.
+- Sau khi giảng mỗi cành, AI **lưu ngay bản tóm tắt có cấu trúc** (`Constraint -> Trade-off -> Why It Survived`, nhãn phân loại, `1-to-1 Analogy`, `Grounding Layer Trace`, và `Socratic Probes`) vào mục **§4** của `tree-progress.md`.
+
+### Chặng 5: Kiểm Tra Kiểu Feynman (Teach-back) & Cập Nhật Sổ Tay
+1. **Bạn giảng trước, AI nhận xét sau** (tự giải thích cành vừa học).
+2. **Sửa 1–2 lỗ hổng nhỏ nhất mỗi lượt** (không đổ lại cả giáo trình).
+3. **Gợi mở Socratic** trước khi đưa đáp án.
+4. **Strip Jargon:** AI chọn 2–3 từ khóa chuyên ngành *chính bạn vừa dùng* và yêu cầu giải thích lại bằng ngôn ngữ đời thường.
+5. **Analogy Stress-Test & Transfer:** Tìm ít nhất 1 điểm phép tương đồng bị gãy, rồi giải một **tình huống mới** đúng *Falsification Method* của lĩnh vực.
+6. Lưu toàn bộ `Socratic Probes`, điểm gãy phép tương đồng, kết quả kiểm tra và lỗ hổng mở (`Things I Don't Know`) vào `tree-progress.md`. Chỉ đánh dấu `[DONE]` khi vượt qua đủ cả 4 tiêu chí.
 
 ---
 
-## 4. Dữ Liệu Học Tập Được Tạo Ra
+## 5. Mẹo Đặt Lệnh Theo Từng Loại Chủ Đề
 
-Mỗi chủ đề bạn học sẽ được lưu gọn gàng tại workspace hiện tại trong `./feynman/topics/<topic-slug>/`:
+| Loại lĩnh vực | Ví dụ từ khóa hay dùng | Lưu ý khi gọi |
+| :--- | :--- | :--- |
+| **Thuật toán & Lưu trữ vật lý** | `/feynman ClickHouse`<br>`/feynman LSM-Tree & RocksDB` | Tập trung vào storage/query engine để đi sâu tới disk layout, cache & chi phí I/O. |
+| **Hệ thống / Kernel** | `/feynman Linux Kernel`<br>`/feynman Linux Virtual Memory` | Nếu gõ rộng (`Linux Kernel`), skill sẽ dừng cứng ở **Scope Lock** để bạn chọn 1 nhánh dọc. |
+| **Vận hành & Tổ chức** | `/feynman Google SRE` | Ở Chặng 5, giải thích bằng số liệu cụ thể (SLO, burn rate, MTTR). |
+| **Hệ sinh thái đa dịch vụ** | `/feynman OpenStack` | Chọn 1 luồng end-to-end (vd: *VM Provisioning Flow*) ở bước Scope Lock. |
+| **Kiến thức tổng hợp** | `/feynman System Design`<br>`/feynman Raft Consensus` | Skill tự khóa về 1 building block cốt lõi thay vì tóm tắt bề mặt kiểu luyện phỏng vấn. |
+
+---
+
+## 6. Dữ Liệu Học Tập Được Tạo Ra
+
+Mọi tiến độ và ghi chú đều lưu tại workspace hiện tại trong `./feynman/topics/<topic-slug>/`:
 
 ```text
 ./feynman/topics/<topic-slug>/
-├── 00-problem-context.md    # Phần A: Bài toán gốc, bối cảnh lịch sử, ràng buộc
-├── 00-reference-bundle.md   # Phần B: Kiến trúc chuẩn, OS mechanics, nguồn trích dẫn
-├── 01-my-design.md          # Axioms & kiến trúc do bạn tự suy luận ở Bước 2
-├── tree-progress.md         # Sổ tay Feynman, sơ đồ Mermaid, trạng thái từng cành & lỗ hổng
+├── 00-problem-context.md    # Phần A: Hồ sơ lĩnh vực, Prerequisites, bài toán gốc, ràng buộc
+├── 00-reference-bundle.md   # Phần B: Kiến trúc chuẩn, Grounding Layer, Primary Sources
+├── 01-my-design.md          # Axioms, giả định đã bóc tách & thiết kế do chính bạn suy luận
+├── tree-progress.md         # Nguồn sự thật duy nhất: Tiến độ, Mermaid, Deferred Tracks, Ghi chú bài giảng, Socratic Probes, Active Gaps
 ├── visual-tree.src.html     # Mã nguồn HTML trực quan
 └── visual-tree.html         # Trang web bản đồ cây kiến thức (mở bằng trình duyệt)
 ```
 
 ---
 
-## 5. Yêu Cầu & Dự Phòng
+## 7. Xử Lý Sự Cố & Dự Phòng
 
-- **Node.js (khuyến nghị):** Dùng để chạy `render.mjs` xuất ra file `visual-tree.html` tự chứa (offline, mở trực tiếp bằng trình duyệt).
-- **Không có Node.js:** Skill tự động dùng sơ đồ **Mermaid** trong `tree-progress.md` để bạn xem trực tiếp ngay trong IDE.
-- **Ngôn ngữ:** Skill tự động phản hồi theo ngôn ngữ bạn đang chat (tiếng Việt hoặc tiếng Anh).
+- **Máy chưa cài Node.js:** Không tạo được `visual-tree.html` qua `render.mjs`, nhưng toàn bộ sơ đồ cây vẫn có sẵn bản **Mermaid** trong `tree-progress.md` để xem trực tiếp trong IDE, và skill tự chuyển sang Chặng 4 (`Current Stage: Teaching`) không bị lặp vô hạn ở Chặng 3.
+- **Nguồn tài liệu gốc bị chặn truy cập (paywall / 403):** AI sẽ dừng và báo đúng URL bị chặn để bạn dán đoạn trích hoặc cung cấp tài liệu thay thế.
+- **Học dở dang nhiều ngày:** Chỉ cần mở lại workspace và gõ `/feynman resume` (hoặc `/feynman resume <tên chủ đề>`), AI đọc `tree-progress.md` để nạp lại toàn bộ ghi chú bài giảng, `Socratic Probes` đã hỏi và lỗ hổng mở.
