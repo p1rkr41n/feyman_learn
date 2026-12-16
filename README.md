@@ -48,7 +48,7 @@ Copy-Item -Recurse -Force "E:\Downloads\logmon\feynman\skills\feynman" ".\.agent
 | :--- | :--- | :--- |
 | `/feynman <chủ đề>` | Tự kiểm tra trạng thái thực tế trong `./feynman/topics/<slug>/` để chạy đúng chặng (Research/Scope Lock -> First Principles -> Visual Tree -> Teach/Check) | Bắt đầu chủ đề mới hoặc tiếp tục đúng chặng đang dở |
 | `/feynman resume [chủ đề]` | Đọc `tree-progress.md` + trạng thái thực tế để tiếp tục đúng chặng đang dừng (Scope Lock, Prerequisite Gate, Visual Tree, hoặc Teach/Check — không bao giờ vượt rào Spoiler Guard) | Quay lại học tiếp ở phiên mới *(tự nhận diện khi chỉ có 1 topic; nếu có nhiều topic sẽ liệt kê để bạn chọn rõ, không đoán bừa)* |
-| `/feynman research <chủ đề>` | Chỉ chạy Domain Profiler, Scope Lock (nếu rộng), săn Primary Sources và tách Phần A / Phần B | Muốn chuẩn bị tài liệu trước rồi tự suy nghĩ sau |
+| `/feynman research <chủ đề>` | Chỉ chạy Chặng 1: áp dụng `sources-policy.md`, Domain Profiler, Scope Lock (nếu rộng), săn Primary Sources và tách Phần A / Phần B | Muốn chuẩn bị tài liệu trước, hoặc chạy lại nghiên cứu sau khi tự sửa `sources-policy.md` |
 | `/feynman tree [chủ đề]` | Mở khóa Phần B (chỉ khi đã có `01-my-design.md` hoặc có lệnh skip tường minh), dựng `visual-tree.html` và gộp cập nhật `tree-progress.md` không làm mất `Deferred Tracks` / `[PREREQ]` | Muốn xem hoặc cập nhật bản đồ cây kiến thức & bảng đối chiếu *(tự nhận diện chủ đề nếu chỉ có 1 topic)* |
 | `/feynman check [chủ đề] <tên cành>` | Chạy thẳng bài kiểm tra Teach-back cho 1 cành cụ thể (yêu cầu đã có `01-my-design.md` hoặc skip tường minh) và lưu kết quả/probes vào `tree-progress.md` | Muốn kiểm tra hiểu sâu một cành *(nếu bỏ `<chủ đề>`, skill tự nhận diện khi chỉ có 1 topic hoặc 1 topic chứa cành đó; hỏi lại nếu mơ hồ)* |
 
@@ -62,7 +62,15 @@ Copy-Item -Recurse -Force "E:\Downloads\logmon\feynman\skills\feynman" ".\.agent
 
 ## 4. Quy Trình Học Chi Tiết (Từng Chặng)
 
-### Chặng 1: Domain Profiler, Scope Lock & Săn Primary Sources
+### Chặng 1: Chính Sách Nguồn (`sources-policy.md`), Domain Profiler, Scope Lock & Săn Primary Sources
+- **Chính sách nguồn tự chỉnh (`./feynman/topics/<slug>/sources-policy.md`):**
+  - **Khởi tạo không dừng cứng:** Nếu file chưa tồn tại, AI tự tạo từ mẫu `assets/sources-policy.tpl.md` với mặc định `## Allow: - Internet` và `## Deny` trống (kèm ghi chú mẫu), rồi chạy tiếp luôn. Nếu câu lệnh mở đầu có nêu đường dẫn/URL/tổ chức/`Internet` cho `Allow` hoặc `Deny`, AI nạp thẳng vào file khi tạo. Nếu file **đã tồn tại**, AI đọc và tuân thủ 100% trước mọi thao tác tìm kiếm (không ghi đè luật người dùng đã sửa). Muốn đổi nguồn sau này, bạn chỉ cần sửa `sources-policy.md` rồi chạy lại `/feynman research <chủ đề>`.
+  - **Thứ tự ưu tiên & xung đột `Allow` vs. `Deny`:**
+    1. Tìm và khai thác các nguồn trong `## Allow` **trước** (file/thư mục cục bộ, URL/tên miền, tổ chức); chỉ tham khảo thêm trên Internet khi nguồn `Allow` chưa đủ **và** `Internet` không bị cấm ở `## Deny`.
+    2. **Xung đột cụ thể vs. rộng:** `Allow` cụ thể thắng `Deny` rộng — hỗ trợ cả **Local-only** (`Deny: Internet` + `Allow: ./internal-docs/`) và **Whitelist-only** (`Deny: Internet` + `Allow: https://schema.ocsf.io`). Ngược lại, `Deny` cụ thể (trang web/tổ chức) thắng `Allow: Internet`.
+    3. **Trùng đúng cùng một đích** (ví dụ `Internet` nằm ở cả `Allow` và `Deny`): **`Deny` thắng**.
+    4. **Thiếu nguồn khi chặn Internet:** Nếu `Deny` chứa `Internet` mà `Allow` trống, sai đường dẫn hoặc không đủ dữ liệu gốc, AI **dừng lại báo rõ khoảng trống nguồn cục bộ/whitelist** thay vì tự ý tìm web hay suy đoán từ trí nhớ.
+  - **Bảo mật & Chống lộ đáp án:** Không gửi secret, IP nội bộ hay trích đoạn tài liệu nội bộ ra truy vấn web/sổ tay; khi tách Phần A từ tài liệu nội bộ vẫn lọc sạch tên service/module/kiến trúc nội bộ; Chặng 2 tuyệt đối không đọc lại nguồn gốc trong `## Allow`.
 - AI phân tích từ khóa theo **4 trục phổ quát**:
   1. **Độ rộng phạm vi:** Hẹp/cụ thể -> đi tiếp. Rộng (`Linux Kernel`, `OpenStack`, `System Design`) -> khởi tạo `tree-progress.md` (`Current Stage: Scope Lock`, lưu 3–5 nhánh dọc vào `Deferred Tracks`), trình bày Domain Profile + kiến thức nền + 3–5 nhánh dọc rồi **DỪNG CỨNG (HARD STOP)** chờ bạn chọn **1 nhánh**.
   2. **Hệ ràng buộc chính:** Vật lý/Phần cứng/Độ phức tạp, Đồng thời/Mạng/Lỗi, Vận hành/Con người/Kinh tế, hay Bất biến Toán/Logic.
@@ -128,6 +136,7 @@ Mọi tiến độ và ghi chú đều lưu tại workspace hiện tại trong `
 
 ```text
 ./feynman/topics/<topic-slug>/
+├── sources-policy.md        # Chính sách nguồn tự chỉnh (## Allow / ## Deny) áp dụng ở Chặng 1
 ├── 00-problem-context.md    # Phần A: Hồ sơ lĩnh vực, Prerequisites, bài toán gốc, ràng buộc
 ├── 00-reference-bundle.md   # Phần B: Kiến trúc chuẩn, Grounding Layer, Primary Sources
 ├── 01-my-design.md          # Axioms, giả định đã bóc tách & thiết kế do chính bạn suy luận
@@ -142,4 +151,17 @@ Mọi tiến độ và ghi chú đều lưu tại workspace hiện tại trong `
 
 - **Máy chưa cài Node.js:** Không tạo được `visual-tree.html` qua `render.mjs`, nhưng toàn bộ sơ đồ cây vẫn có sẵn bản **Mermaid** trong `tree-progress.md` để xem trực tiếp trong IDE, và skill tự chuyển sang Chặng 4 (`Current Stage: Teaching`) không bị lặp vô hạn ở Chặng 3.
 - **Nguồn tài liệu gốc bị chặn truy cập (paywall / 403):** AI sẽ dừng và báo đúng URL bị chặn để bạn dán đoạn trích hoặc cung cấp tài liệu thay thế.
+- **Chế độ Local-only / Whitelist-only thiếu nguồn (`Deny: Internet`):** Nếu `## Allow` trống hoặc tài liệu cục bộ/whitelist chưa đủ để tách Phần A/B, AI sẽ dừng lại báo rõ thiếu nguồn thay vì tự tìm trên Internet; bạn chỉ cần bổ sung đường dẫn/URL vào `./feynman/topics/<slug>/sources-policy.md` rồi chạy lại `/feynman research <chủ đề>`.
 - **Học dở dang nhiều ngày:** Chỉ cần mở lại workspace và gõ `/feynman resume` (hoặc `/feynman resume <tên chủ đề>`), AI đọc `tree-progress.md` để nạp lại toàn bộ ghi chú bài giảng, `Socratic Probes` đã hỏi và lỗ hổng mở.
+
+---
+
+## 8. Bộ Tài Liệu Phân Tách Theo Nhu Cầu Đọc (`feynman-docs`)
+
+Toàn bộ hướng dẫn sử dụng, quy tắc chọn nhánh nền `1`/`2`, sổ tay xử lý sự cố, tài liệu tra cứu kỹ thuật và phân tích thiết kế đã được chuẩn hóa tại [feynman-docs/README.md](feynman-docs/README.md):
+
+- [00-overview/](feynman-docs/00-overview/system-overview.md) — Tổng quan bốn thành phần vận hành và luồng vòng đời năm chặng của kỹ năng `feynman`.
+- [01-tutorials/](feynman-docs/01-tutorials/quickstart.md) — Bài thực hành một tuyến thẳng từ cài đặt workspace đến biên dịch bản đồ `visual-tree.html`.
+- [02-how-to/](feynman-docs/02-how-to/troubleshooting-runbook.md) — Các kịch bản thao tác cài đặt, điều hành hội thoại, chọn nhánh nền tảng `1` hay `2`, áp dụng theo lĩnh vực và xử lý sự cố.
+- [03-reference/](feynman-docs/03-reference/commands-and-routing.md) — Bảng tra cứu trung tính về lệnh `/feynman`, điều kiện định tuyến, CLI `render.mjs`, cây `29` tệp và hợp đồng `visual-kit`.
+- [04-explanation/](feynman-docs/04-explanation/design-philosophy.md) — Phân tích bối cảnh và đánh đổi thiết kế đằng sau cơ chế tách Phần A/B, chốt dừng cứng và tầng nền thích ứng.
