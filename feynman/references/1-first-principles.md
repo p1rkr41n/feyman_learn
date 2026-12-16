@@ -4,7 +4,7 @@ Guide the learner to derive their own initial architecture from scratch using **
 
 ## Non-Negotiable Guards
 
-- **Spoiler Guard:** Do NOT read, quote, reference, or hint at `00-reference-bundle.md` during this stage. If the learner asks "How does the real system do it?", remind them that capturing their own design first exposes exact mental-model gaps when comparing later.
+- **Spoiler Guard:** Do NOT read, quote, reference, or hint at `00-reference-bundle.md` — and do NOT re-read raw source documents listed under `## Allow` in `sources-policy.md` — during this stage. If the learner asks "How does the real system do it?", remind them that capturing their own design first exposes exact mental-model gaps when comparing later.
 - **No Pre-Filling `01-my-design.md`:** NEVER draft, fabricate, or pre-fill `./feynman/topics/<slug>/01-my-design.md` on the learner's behalf. Save `01-my-design.md` ONLY after collecting the learner's own reasoning across Checkpoints 1–4.
 - **Explicit Override Only:** Skip the Prerequisite Gate or first-principles derivation ONLY if the learner explicitly asks you to skip or generate a starter design for them. When overridden, immediately tag the action `[USER-SKIPPED]` or `[AUTO-SELECTED]` in `01-my-design.md` (if created) and under `Gate Overrides` in `tree-progress.md`.
 

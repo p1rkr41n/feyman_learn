@@ -64,10 +64,10 @@ Copy-Item -Recurse -Force "E:\Downloads\logmon\feynman\skills\feynman" ".\.agent
 
 ### Chặng 1: Chính Sách Nguồn (`sources-policy.md`), Domain Profiler, Scope Lock & Săn Primary Sources
 - **Chính sách nguồn tự chỉnh (`./feynman/topics/<slug>/sources-policy.md`):**
-  - **Khởi tạo không dừng cứng:** Nếu file chưa tồn tại, AI tự tạo từ mẫu `assets/sources-policy.tpl.md` với mặc định `## Allow: - Internet` và `## Deny` trống (kèm ghi chú mẫu), rồi chạy tiếp luôn. Nếu câu lệnh mở đầu có nêu đường dẫn/URL/tổ chức/`Internet` cho `Allow` hoặc `Deny`, AI nạp thẳng vào file khi tạo. Nếu file **đã tồn tại**, AI đọc và tuân thủ 100% trước mọi thao tác tìm kiếm (không ghi đè luật người dùng đã sửa). Muốn đổi nguồn sau này, bạn chỉ cần sửa `sources-policy.md` rồi chạy lại `/feynman research <chủ đề>`.
+  - **Khởi tạo không dừng cứng:** Nếu file chưa tồn tại, AI tự tạo từ mẫu `assets/sources-policy.tpl.md` với mặc định `## Allow: - Internet` và `## Deny` trống (kèm ghi chú mẫu), rồi chạy tiếp luôn. Nếu câu lệnh mở đầu có nêu đường dẫn/URL/tổ chức/`Internet` cho `Allow` hoặc `Deny`, AI nạp thẳng vào file khi tạo (nếu câu lệnh giới hạn **chỉ dùng** nguồn cục bộ hoặc whitelist, AI tự ghi `- Internet` vào `## Deny` và bỏ `- Internet` khỏi `## Allow`). Nếu file **đã tồn tại**, AI đọc và tuân thủ 100% trước mọi thao tác tìm kiếm (không ghi đè luật người dùng đã sửa). Muốn đổi nguồn sau này, bạn chỉ cần sửa `sources-policy.md` rồi chạy lại `/feynman research <chủ đề>` (tạo lại Phần A/B mà không ghi đè `01-my-design.md` hay làm lùi trạng thái trong `tree-progress.md`).
   - **Thứ tự ưu tiên & xung đột `Allow` vs. `Deny`:**
     1. Tìm và khai thác các nguồn trong `## Allow` **trước** (file/thư mục cục bộ, URL/tên miền, tổ chức); chỉ tham khảo thêm trên Internet khi nguồn `Allow` chưa đủ **và** `Internet` không bị cấm ở `## Deny`.
-    2. **Xung đột cụ thể vs. rộng:** `Allow` cụ thể thắng `Deny` rộng — hỗ trợ cả **Local-only** (`Deny: Internet` + `Allow: ./internal-docs/`) và **Whitelist-only** (`Deny: Internet` + `Allow: https://schema.ocsf.io`). Ngược lại, `Deny` cụ thể (trang web/tổ chức) thắng `Allow: Internet`.
+    2. **Xung đột cụ thể vs. rộng:** `Allow` cụ thể thắng `Deny` rộng — hỗ trợ cả **Local-only** (`Deny: Internet` + `Allow: ./internal-docs/`) và **Whitelist-only** (`Deny: Internet` + `Allow: https://schema.ocsf.io`, chỉ đọc trong phạm vi host/tiền tố được cho phép và không theo link ngoài). Ngược lại, `Deny` cụ thể (trang web/tổ chức) thắng `Allow: Internet`.
     3. **Trùng đúng cùng một đích** (ví dụ `Internet` nằm ở cả `Allow` và `Deny`): **`Deny` thắng**.
     4. **Thiếu nguồn khi chặn Internet:** Nếu `Deny` chứa `Internet` mà `Allow` trống, sai đường dẫn hoặc không đủ dữ liệu gốc, AI **dừng lại báo rõ khoảng trống nguồn cục bộ/whitelist** thay vì tự ý tìm web hay suy đoán từ trí nhớ.
   - **Bảo mật & Chống lộ đáp án:** Không gửi secret, IP nội bộ hay trích đoạn tài liệu nội bộ ra truy vấn web/sổ tay; khi tách Phần A từ tài liệu nội bộ vẫn lọc sạch tên service/module/kiến trúc nội bộ; Chặng 2 tuyệt đối không đọc lại nguồn gốc trong `## Allow`.
@@ -158,10 +158,10 @@ Mọi tiến độ và ghi chú đều lưu tại workspace hiện tại trong `
 
 ## 8. Bộ Tài Liệu Phân Tách Theo Nhu Cầu Đọc (`feynman-docs`)
 
-Toàn bộ hướng dẫn sử dụng, quy tắc chọn nhánh nền `1`/`2`, sổ tay xử lý sự cố, tài liệu tra cứu kỹ thuật và phân tích thiết kế đã được chuẩn hóa tại [feynman-docs/README.md](feynman-docs/README.md):
+Toàn bộ hướng dẫn sử dụng, quy tắc chọn nhánh nền `1`/`2`, sổ tay xử lý sự cố, tài liệu tra cứu kỹ thuật và phân tích thiết kế đã được chuẩn hóa tại [feynman-docs/README.md](../feynman-docs/README.md):
 
-- [00-overview/](feynman-docs/00-overview/system-overview.md) — Tổng quan bốn thành phần vận hành và luồng vòng đời năm chặng của kỹ năng `feynman`.
-- [01-tutorials/](feynman-docs/01-tutorials/quickstart.md) — Bài thực hành một tuyến thẳng từ cài đặt workspace đến biên dịch bản đồ `visual-tree.html`.
-- [02-how-to/](feynman-docs/02-how-to/troubleshooting-runbook.md) — Các kịch bản thao tác cài đặt, điều hành hội thoại, chọn nhánh nền tảng `1` hay `2`, áp dụng theo lĩnh vực và xử lý sự cố.
-- [03-reference/](feynman-docs/03-reference/commands-and-routing.md) — Bảng tra cứu trung tính về lệnh `/feynman`, điều kiện định tuyến, CLI `render.mjs`, cây `29` tệp và hợp đồng `visual-kit`.
-- [04-explanation/](feynman-docs/04-explanation/design-philosophy.md) — Phân tích bối cảnh và đánh đổi thiết kế đằng sau cơ chế tách Phần A/B, chốt dừng cứng và tầng nền thích ứng.
+- [00-overview/](../feynman-docs/00-overview/system-overview.md) — Tổng quan bốn thành phần vận hành và luồng vòng đời năm chặng của kỹ năng `feynman`.
+- [01-tutorials/](../feynman-docs/01-tutorials/quickstart.md) — Bài thực hành một tuyến thẳng từ cài đặt workspace đến biên dịch bản đồ `visual-tree.html`.
+- [02-how-to/](../feynman-docs/02-how-to/troubleshooting-runbook.md) — Các kịch bản thao tác cài đặt, điều hành hội thoại, chọn nhánh nền tảng `1` hay `2`, áp dụng theo lĩnh vực và xử lý sự cố.
+- [03-reference/](../feynman-docs/03-reference/commands-and-routing.md) — Bảng tra cứu trung tính về lệnh `/feynman`, điều kiện định tuyến, CLI `render.mjs`, cây `29` tệp và hợp đồng `visual-kit`.
+- [04-explanation/](../feynman-docs/04-explanation/design-philosophy.md) — Phân tích bối cảnh và đánh đổi thiết kế đằng sau cơ chế tách Phần A/B, chốt dừng cứng và tầng nền thích ứng.

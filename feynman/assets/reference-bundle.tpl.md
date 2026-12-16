@@ -25,6 +25,6 @@
 - **Concrete Interfaces, Signals & Numbers:** {{REAL_INTERFACES_AND_NUMBERS}}
 
 ## 4. Primary Sources
-- [{{SOURCE_TITLE_1}}]({{SOURCE_URL_1}}) — {{SOURCE_TYPE_1}}
-- [{{SOURCE_TITLE_2}}]({{SOURCE_URL_2}}) — {{SOURCE_TYPE_2}}
-- [{{SOURCE_TITLE_3}}]({{SOURCE_URL_3}}) — {{SOURCE_TYPE_3}}
+- [{{SOURCE_TITLE_1}}]({{SOURCE_URL_OR_PATH_1}}) — {{SOURCE_TYPE_1}}
+- [{{SOURCE_TITLE_2}}]({{SOURCE_URL_OR_PATH_2}}) — {{SOURCE_TYPE_2}}
+- [{{SOURCE_TITLE_3}}]({{SOURCE_URL_OR_PATH_3}}) — {{SOURCE_TYPE_3}}
